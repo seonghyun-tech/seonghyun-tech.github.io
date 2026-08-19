@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인플루언서 2차활용 대시보드 · 노티카 &amp; 로우로우</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:        #f9f9f7;
+    --surface:     #ffffff;
+    --surface-2:   #fcfcfb;
+    --ink:         #0b0b0b;
+    --ink-2:       #52514e;
+    --muted:       #898781;
+    --hair:        #e1e0d9;
+    --ring:        rgba(11,11,11,0.10);
+    --rawrow:      #eb6834;   /* 로우로우 = orange */
+    --nautica:     #2a78d6;   /* 노티카 = blue */
+    --link:        #2a78d6;
+    --good:        #0ca30c;
+    --warning:     #d98a00;
+    --warning-dot: #fab219;
+    --critical:    #d03b3b;
+    --neutral:     #6f6e6a;
+    --shadow:      0 1px 2px rgba(11,11,11,0.04), 0 1px 3px rgba(11,11,11,0.06);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:        #0d0d0d;
+    --surface:     #1a1a19;
+    --surface-2:   #202020;
+    --ink:         #ffffff;
+    --ink-2:       #c3c2b7;
+    --muted:       #898781;
+    --hair:        #2c2c2a;
+    --ring:        rgba(255,255,255,0.10);
+    --rawrow:      #d95926;   /* 로우로우 = orange */
+    --nautica:     #3987e5;   /* 노티카 = blue */
+    --link:        #3987e5;
+    --good:        #0ca30c;
+    --warning:     #fab219;
+    --warning-dot: #fab219;
+    --critical:    #e66767;
+    --neutral:     #a3a29c;
+    --shadow:      0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  /* Header */
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .title-block h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .title-block p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .brand-swatch { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+  .brand-swatch .dot { width: 9px; height: 9px; border-radius: 3px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .updated { color: var(--muted); font-size: 12px; }
+  .theme-btn { border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .theme-btn:hover { border-color: var(--muted); }
+
+  /* KPI */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .kpi .label { color: var(--ink-2); font-size: 12.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .kpi .value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi .value small { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-left: 3px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .kpi .value.warn { color: var(--warning); }
+  .kpi .value.crit { color: var(--critical); }
+
+  /* Filters */
+  .filters { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; box-shadow: var(--shadow); }
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-group > span.flabel { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .chip { border: 1px solid var(--hair); background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 5px 13px; font-size: 12.5px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: all .12s; }
+  .chip:hover { border-color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 2.5px; }
+  .sort-select { border: 1px solid var(--hair); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer; }
+  .search { margin-left: auto; border: 1px solid var(--hair); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; min-width: 200px; }
+  .search::placeholder { color: var(--muted); }
+
+  .result-bar { font-size: 12px; color: var(--muted); margin: 0 2px 10px; min-height: 16px; }
+  .result-bar b { color: var(--ink-2); font-weight: 600; }
+
+  /* Table */
+  .table-card { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  table.master { width: 100%; border-collapse: collapse; }
+  table.master thead th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; padding: 12px 14px; border-bottom: 1px solid var(--hair); background: var(--surface-2); white-space: nowrap; }
+  table.master thead th.num { text-align: right; }
+  table.master tbody tr.row { border-bottom: 1px solid var(--hair); cursor: pointer; transition: background .1s; }
+  table.master tbody tr.row:hover { background: var(--surface-2); }
+  table.master tbody tr.row:last-child { border-bottom: none; }
+  table.master td { padding: 13px 14px; vertical-align: middle; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .name-cell { display: flex; align-items: center; gap: 10px; }
+  .expand-caret { color: var(--muted); font-size: 11px; transition: transform .15s; display: inline-block; width: 12px; }
+  tr.row.open .expand-caret { transform: rotate(90deg); }
+  .name-main { font-weight: 600; }
+  .name-sub { color: var(--muted); font-size: 12px; }
+  .gender-badge { display: inline-block; font-size: 10.5px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--hair); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+  .folder-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--link); background: color-mix(in srgb, var(--link) 10%, transparent); border: 1px solid color-mix(in srgb, var(--link) 28%, transparent); border-radius: 6px; padding: 3px 9px; text-decoration: none; white-space: nowrap; transition: background .12s; }
+  .folder-btn:hover { background: color-mix(in srgb, var(--link) 20%, transparent); }
+  .folder-btn.disabled { color: var(--muted); background: transparent; border: 1px dashed var(--hair); cursor: default; }
+  .name-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .name-row2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .upload-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--hair); border-radius: 6px; padding: 3px 9px; text-decoration: none; white-space: nowrap; transition: border-color .12s; }
+  .upload-btn:hover { border-color: var(--muted); }
+  .upload-btn .ic { color: var(--critical); font-size: 9px; }
+  .upload-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .brand-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .brand-tag .dot { width: 9px; height: 9px; border-radius: 3px; }
+  .type-tag { display: inline-block; font-size: 10.5px; font-weight: 600; border-radius: 4px; padding: 1px 6px; margin-top: 5px; }
+  .type-메가 { color: #7a4bd0; background: color-mix(in srgb, #7a4bd0 12%, transparent); }
+  .type-릴스 { color: #c2477a; background: color-mix(in srgb, #c2477a 12%, transparent); }
+  .product-cell { color: var(--ink-2); }
+
+  .period-line { font-size: 12.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .period-summary { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .track-na { color: var(--muted); }
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px 3px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+  .status-badge .ic { font-size: 9px; }
+  .s-good    { color: var(--good);     background: color-mix(in srgb, var(--good) 12%, transparent);        border-color: color-mix(in srgb, var(--good) 30%, transparent); }
+  .s-warning { color: var(--warning);  background: color-mix(in srgb, var(--warning-dot) 16%, transparent); border-color: color-mix(in srgb, var(--warning-dot) 34%, transparent); }
+  .s-crit    { color: var(--critical); background: color-mix(in srgb, var(--critical) 12%, transparent);    border-color: color-mix(in srgb, var(--critical) 30%, transparent); }
+  .s-neutral { color: var(--neutral);  background: color-mix(in srgb, var(--neutral) 12%, transparent);     border-color: color-mix(in srgb, var(--neutral) 30%, transparent); }
+
+  /* Detail */
+  tr.detail-row > td { padding: 0; background: var(--surface-2); border-bottom: 1px solid var(--hair); }
+  .detail-inner { padding: 18px 20px 22px 40px; display: none; }
+  tr.detail-row.open .detail-inner { display: block; }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 22px; margin-bottom: 4px; }
+  .meta-item { font-size: 12.5px; }
+  .meta-item .mk { color: var(--muted); margin-right: 6px; }
+  .meta-item a { color: var(--link); text-decoration: none; }
+  .meta-item a:hover { text-decoration: underline; }
+  .products-block { margin: 12px 0 4px; }
+  .products-block .mk { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .prod-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 18px; }
+  .prod-list li { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; }
+  .prod-list li .pn { color: var(--ink); font-weight: 600; }
+  .prod-list li .po { color: var(--muted); font-size: 11.5px; }
+  .prod-idx { color: var(--muted); font-size: 11px; min-width: 16px; }
+  .detail-section-title { font-size: 12.5px; font-weight: 700; color: var(--ink); margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .detail-section-title .bar { width: 3px; height: 13px; border-radius: 2px; }
+  .detail-section-title .period-badge { font-size: 11px; font-weight: 600; color: var(--ink-2); background: var(--surface); border: 1px solid var(--hair); border-radius: 999px; padding: 2px 9px; font-variant-numeric: tabular-nums; }
+  table.sub { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; overflow: hidden; }
+  table.sub th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--hair); background: var(--surface-2); white-space: nowrap; }
+  table.sub th.num, table.sub td.num { text-align: right; }
+  table.sub td { padding: 8px 12px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); }
+  table.sub tbody tr:last-child td { border-bottom: none; }
+  table.sub td.strong { color: var(--ink); font-weight: 600; }
+  .period-pill { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sub-total-row td { background: var(--surface-2); font-weight: 600; color: var(--ink); }
+  .grand-total { margin-top: 14px; text-align: right; font-size: 13px; color: var(--ink); }
+  .grand-total b { font-size: 15px; margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .note-box { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+  .note-box .mk { color: var(--muted); margin-right: 6px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px; font-size: 13px; }
+  footer.legend { margin-top: 18px; color: var(--muted); font-size: 11.5px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  footer.legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+  footer.legend .dot { width: 8px; height: 8px; border-radius: 999px; }
+
+  @media (max-width: 960px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .hide-sm { display: none; }
+    .search { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="title-block">
+      <h1>인플루언서 2차활용 대시보드</h1>
+      <p>
+        <span class="brand-swatch"><span class="dot" style="background:var(--rawrow)"></span>로우로우</span>
+        <span class="brand-swatch"><span class="dot" style="background:var(--nautica)"></span>노티카</span>
+        · 2차활용 · 광고(PA) 기간 · 비용 · 세부내용
+      </p>
+    </div>
+    <div class="header-actions">
+      <span class="updated" id="updated"></span>
+      <button class="theme-btn" id="themeBtn">🌙 다크</button>
+    </div>
+  </header>
+
+  <section class="kpi-row" id="kpiRow"></section>
+
+  <div class="filters">
+    <div class="filter-group">
+      <span class="flabel">브랜드</span>
+      <button class="chip" data-brand="전체" aria-pressed="true">전체</button>
+      <button class="chip" data-brand="로우로우" aria-pressed="false"><span class="dot" style="background:var(--rawrow)"></span>로우로우</button>
+      <button class="chip" data-brand="노티카" aria-pressed="false"><span class="dot" style="background:var(--nautica)"></span>노티카</button>
+    </div>
+    <div class="filter-group">
+      <span class="flabel">상태</span>
+      <button class="chip" data-status="전체" aria-pressed="true">전체</button>
+      <button class="chip" data-status="진행중" aria-pressed="false"><span class="dot" style="background:var(--good)"></span>진행중</button>
+      <button class="chip" data-status="만료임박" aria-pressed="false"><span class="dot" style="background:var(--warning-dot)"></span>만료임박</button>
+      <button class="chip" data-status="만료됨" aria-pressed="false"><span class="dot" style="background:var(--critical)"></span>만료됨</button>
+      <button class="chip" data-status="예정" aria-pressed="false"><span class="dot" style="background:var(--neutral)"></span>예정</button>
+    </div>
+    <div class="filter-group">
+      <span class="flabel">유형</span>
+      <button class="chip" data-type="전체" aria-pressed="true">전체</button>
+      <button class="chip" data-type="메가" aria-pressed="false">메가</button>
+      <button class="chip" data-type="릴스" aria-pressed="false">릴스</button>
+    </div>
+    <div class="filter-group">
+      <span class="flabel">정렬</span>
+      <select class="sort-select" id="sortSelect">
+        <option value="recent">최신순</option>
+        <option value="expiry">만료 임박순</option>
+        <option value="brand">브랜드별</option>
+        <option value="name">이름순 (가나다)</option>
+        <option value="cost">금액 높은순</option>
+      </select>
+    </div>
+    <input class="search" id="search" type="search" placeholder="🔍 이름 · @핸들 · 제품 검색">
+  </div>
+
+  <div class="result-bar" id="resultBar"></div>
+
+  <div class="table-card">
+    <table class="master">
+      <thead>
+        <tr>
+          <th style="width:20%">인플루언서</th>
+          <th style="width:9%">브랜드</th>
+          <th style="width:15%" class="hide-sm">진행 제품</th>
+          <th style="width:20%">2차활용 기간</th>
+          <th style="width:20%">광고 (PA) 기간</th>
+          <th style="width:11%" class="num">총 비용<br><span style="font-weight:400;text-transform:none;letter-spacing:0">(-VAT)</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyMsg" style="display:none">조건에 맞는 인플루언서가 없어요.</div>
+  </div>
+
+  <footer class="legend">
+    <span>상태 기준:</span>
+    <span class="lg"><span class="dot" style="background:var(--good)"></span>진행중 (기간 유효)</span>
+    <span class="lg"><span class="dot" style="background:var(--warning-dot)"></span>만료임박 (7일 이내)</span>
+    <span class="lg"><span class="dot" style="background:var(--critical)"></span>만료됨</span>
+    <span class="lg"><span class="dot" style="background:var(--neutral)"></span>예정 (시작 전) / 해당없음</span>
+    <span style="margin-left:auto">행을 클릭하면 상세(2차 라이선스 · 광고 라이선스 · 광고 진행비)가 열려요.</span>
+  </footer>
+
+</div>
+
+<script>
+/* =========================================================================
+   데이터 — 인플루언서 한 명 = 객체 하나. 새 인플루언서는 이 배열에 추가.
+   비용 단위: 원 (부가세 별도, -VAT).  cost: null → "포함"(패키지 통합가)로 표시.
+
+   기간 트랙 2개:
+     · secondaryLicenses = 2차활용 (성명권/초상권/라이선스 채널/편집) — 자체 기간
+     · adLicenses        = 광고 라이선스 (META PA) — 자체 기간 (보통 더 짧음)
+     · adCosts           = 광고 진행 비용 (콘텐츠 제작·포스팅비, 기간 없음)
+   ========================================================================= */
+const INFLUENCERS = [
+  {
+    id: "na-002",
+    brand: "노티카",
+    name: "소정",
+    gender: "여",
+    handle: "@j_u_n_g_22222",
+    type: "메가",
+    followers: "9.2만",
+    channels: [ { type: "Instagram", url: "https://instagram.com/j_u_n_g_22222" } ],
+    product: "26FW 3착장 이미지 (4종)",
+    products: [
+      { name: "SAILING HOODED DOWN JACKET",         color: "LIGHT GRAY",          size: "S" },
+      { name: "PRISM DOWN JACKET",                  color: "OLIVE",               size: "S" },
+      { name: "OCEAN TOTEM POLAR HALF ZIP",         color: "LIGHT MELANGE GRAY",  size: "M" },
+      { name: "OCEAN TOTEM POLAR HOODED PULLOVER",  color: "VINTAGE GREEN",       size: "M" }
+    ],
+    uploadDate: "",          // 미정
+    uploadLinks: [],
+    imageFolder: "",         // 이미지 폴더 링크 (구글드라이브/드롭박스 등 URL) — 넣으면 📁 버튼 활성화
+    // 2차활용 (9/7부터 3개월)
+    secondaryLicenses: [
+      { type: "성명권",       channel: "성명권", detail: "노출",                     start: "2026-09-07", end: "2026-12-07", cost: null, note: "" },
+      { type: "라이선스 채널", channel: "29CM",  detail: "기획전·상세페이지·썸네일",   start: "2026-09-07", end: "2026-12-07", cost: null, note: "외부 입점몰" },
+      { type: "라이선스 채널", channel: "무신사", detail: "기획전·상세페이지·썸네일",   start: "2026-09-07", end: "2026-12-07", cost: null, note: "외부 입점몰" },
+      { type: "라이선스 채널", channel: "자사몰", detail: "기획전·상세페이지·썸네일",   start: "2026-09-07", end: "2026-12-07", cost: null, note: "" }
+    ],
+    // 광고 라이선스 (META PA 1개월)
+    adLicenses: [
+      { channel: "META (IG/FB)", detail: "파트너십 PA", start: "2026-09-07", end: "2026-10-07", cost: null, note: "" }
+    ],
+    // 광고 진행 비용 (포스팅비 = 패키지 통합가)
+    adCosts: [
+      { channel: "인스타그램", type: "이미지", detail: "이미지 포스팅 1회 (3착)", spec: "4종", cost: 7000000, note: "2차활용 + 메타광고 포함 일괄 패키지" }
+    ],
+    note: "패키지 700만원(VAT별도) — 포스팅 + 2차활용 + 메타광고 1개월 일괄. 업로드 일자 미정."
+  },
+  {
+    id: "na-003",
+    brand: "노티카",
+    name: "이태양",
+    gender: "",
+    handle: "@oiehofo",
+    type: "메가",
+    followers: "11만",
+    channels: [ { type: "Instagram", url: "https://instagram.com/oiehofo" } ],
+    product: "26FW 착장 이미지 (7종)",
+    products: [
+      { name: "SAILING HOODED DOWN JACKET",         color: "LIGHT GRAY",    size: "L" },
+      { name: "PRISM PADDED LAYER JACKET",          color: "SILVER",        size: "L" },
+      { name: "POLAR VENT HOODIE",                  color: "ULTRA MARINE",  size: "M" },
+      { name: "OCEAN TOTEM POLAR HOODED PULLOVER",  color: "VINTAGE GREEN", size: "M" },
+      { name: "POLAR VENT BARACLAVA PULLOVER",      color: "GREY",          size: "M" },
+      { name: "POLAR VENT BARACLAVA PULLOVER",      color: "LIGHT OLIVE",   size: "M" },
+      { name: "PRISM LINER DOWN JACKET",            color: "CHARCOAL",      size: "M" }
+    ],
+    uploadDate: "2026-09-01",
+    uploadLinks: [],
+    imageFolder: "",
+    // 2차활용 (9/1부터 3개월, 온라인 FREE)
+    secondaryLicenses: [
+      { type: "라이선스 채널", channel: "온라인 전체", detail: "자사몰·외부몰·SNS (기획전·상세·썸네일)", start: "2026-09-01", end: "2026-12-01", cost: 7200000, note: "온라인 FREE 3개월" },
+      { type: "성명권",       channel: "성명권",     detail: "노출",                                start: "2026-09-01", end: "2026-12-01", cost: null,    note: "포함" }
+    ],
+    // 메타 PA (3개월, 온라인 무상 포함)
+    adLicenses: [
+      { channel: "META (IG/FB)", detail: "파트너십 PA", start: "2026-09-01", end: "2026-12-01", cost: null, note: "온라인 FREE 포함 (무상 · 3개월)" }
+    ],
+    // 광고 진행비 (총액 - 2차활용 배분, 추정)
+    adCosts: [
+      { channel: "인스타그램", type: "포스팅", detail: "콘텐츠 포스팅 (제작비)", spec: "7착장", cost: 4040000, note: "총 1,124만 − 2차활용 720만 배분(추정) · 확인 필요" }
+    ],
+    note: "총 1,124만원(VAT별도). 2차활용 온라인 FREE 3개월 = 720만 명시. 나머지 404만은 포스팅/제작비로 임시 배분(정확한 항목 확인 필요). 메타 PA는 온라인 FREE에 무상 포함."
+  },
+
+  /* ===== 시딩 플랜(구글 슬라이드 5~7p) — 메가 인플루언서. 2차활용=완료목표일+3개월 자동 ===== */
+  { id:"na-004", brand:"노티카", type:"메가", name:"지연", gender:"여", followers:"7만", handle:"@1o10_3",
+    channels:[{type:"Instagram",url:"https://instagram.com/1o10_3"}],
+    product:"26FW 시딩 (3착장)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"판매채널 세팅+썸네일+온라인광고",start:"2026-08-31",end:"2026-11-30",cost:null,note:"2차활용 3개월(자동)"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:700000,note:"여성/29cm · 완료목표 8/31 · 시트값"}],
+    note:"메가 인플루언서(시딩플랜). 2차활용 3개월은 완료목표일 기준 자동 계산." },
+
+  { id:"na-005", brand:"노티카", type:"메가", name:"혜윤", gender:"여", followers:"2.2만", handle:"@ap.s_.fi1st",
+    channels:[{type:"Instagram",url:"https://instagram.com/ap.s_.fi1st"}],
+    product:"26FW 시딩 (3착장)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"판매채널 세팅+썸네일+온라인광고",start:"2026-08-31",end:"2026-11-30",cost:null,note:"2차활용 3개월(자동)"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:950000,note:"여성/29cm · 완료목표 8/31 · 시트값"}],
+    note:"메가 인플루언서(시딩플랜)." },
+
+  { id:"na-006", brand:"노티카", type:"메가", name:"소미", gender:"여", followers:"3만", handle:"@1212pm_",
+    channels:[{type:"Instagram",url:"https://instagram.com/1212pm_"}],
+    product:"26FW 시딩 (2착장)", products:[], uploadDate:"2026-09-14", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"판매채널 세팅+썸네일+온라인광고",start:"2026-09-14",end:"2026-12-14",cost:null,note:"2차활용 3개월(자동)"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"2착장",cost:250000,note:"완료목표 9/14 · 시트값"}],
+    note:"메가 인플루언서(시딩플랜)." },
+
+  { id:"na-007", brand:"노티카", type:"메가", name:"영주야", gender:"여", followers:"2.4만", handle:"@o.zuya",
+    channels:[{type:"Instagram",url:"https://instagram.com/o.zuya"}],
+    product:"26FW 시딩 (1착장)", products:[], uploadDate:"", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"1착장",cost:700000,note:"⚠ 인물-금액 매칭 추정 · 완료목표일 미정 · 확인 필요"}],
+    note:"⚠ 시트상 인물-금액 매칭 불명확(추정: 70만/1착장). 완료목표일·2차활용 기간 확인 필요." },
+
+  { id:"na-008", brand:"노티카", type:"메가", name:"혁수(신혁)", gender:"남", followers:"4.5만", handle:"@livhsoo",
+    channels:[{type:"Instagram",url:"https://instagram.com/livhsoo"}],
+    product:"26FW 시딩 (3착장)", products:[], uploadDate:"", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:1840000,note:"⚠ 인물-금액 매칭 추정 · 완료목표일 미정 · 확인 필요"}],
+    note:"⚠ 시트상 인물-금액 매칭 불명확(추정: 184만). 완료목표일·2차활용 기간 확인 필요." },
+
+  { id:"na-009", brand:"노티카", type:"메가", name:"명회", gender:"", followers:"8.4만", handle:"@myeonghoiiii",
+    channels:[{type:"Instagram",url:"https://instagram.com/myeonghoiiii"}],
+    product:"26FW 시딩 (3착장)", products:[], uploadDate:"", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:2500000,note:"⚠ 인물-금액 매칭 추정 · 완료목표일 미정 · 확인 필요"}],
+    note:"⚠ 시트상 인물-금액 매칭 불명확(추정: 250만). 완료목표일·2차활용 기간 확인 필요." },
+
+  { id:"na-010", brand:"노티카", type:"메가", name:"나예나", gender:"", followers:"10만", handle:"@yenaix",
+    channels:[{type:"Instagram",url:"https://instagram.com/yenaix"}],
+    product:"26FW 시딩 (3착장)", products:[], uploadDate:"", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:4000000,note:"⚠ 인물-금액 매칭 추정 · 완료목표일 미정 · 확인 필요"}],
+    note:"⚠ 시트상 인물-금액 매칭 불명확(추정: 400만). 완료목표일·2차활용 기간 확인 필요." },
+
+  { id:"na-011", brand:"노티카", type:"메가", name:"정동수", gender:"남", followers:"31만", handle:"@_dong.su",
+    channels:[{type:"Instagram",url:"https://instagram.com/_dong.su"}],
+    product:"26FW 시딩 (3착장, MIX)", products:[], uploadDate:"2026-10-05", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"판매채널 세팅+썸네일+온라인광고",start:"2026-10-05",end:"2027-01-05",cost:null,note:"2차활용 3개월(자동)"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:7200000,note:"완료목표 10/5 · 금액 추정(정동수·지구 720/575 배분 확인 필요)"}],
+    note:"⚠ 정동수·지구 금액 매칭 추정 — 확인 필요." },
+
+  { id:"na-012", brand:"노티카", type:"메가", name:"지구", gender:"여", followers:"10만", handle:"@jisoo39",
+    channels:[{type:"Instagram",url:"https://instagram.com/jisoo39"}],
+    product:"26FW 시딩 (3착장, MIX)", products:[], uploadDate:"2026-10-05", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"판매채널 세팅+썸네일+온라인광고",start:"2026-10-05",end:"2027-01-05",cost:null,note:"2차활용 3개월(자동)"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"포스팅",detail:"메가 시딩(포스팅+2차활용)",spec:"3착장",cost:5750000,note:"완료목표 10/5 · 금액 추정 · 확인 필요"}],
+    note:"⚠ 정동수·지구 금액 매칭 추정 — 확인 필요." },
+
+  /* ===== 시딩 플랜(구글 슬라이드 8~10p) — 릴스. 2차활용은 시트 미명시로 3개월 가정 ===== */
+  { id:"rl-001", brand:"노티카", type:"릴스", name:"림박싱", gender:"", followers:"22.6만", handle:"@lim_boxing",
+    channels:[{type:"Instagram",url:"https://instagram.com/lim_boxing"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-19", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-19",end:"2026-11-19",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:800000,note:"업로드 8/19 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 기간은 시트 미명시로 3개월 가정 — 확인 필요." },
+
+  { id:"rl-002", brand:"노티카", type:"릴스", name:"권나은", gender:"", followers:"1.1만", handle:"@n___neeee",
+    channels:[{type:"Instagram",url:"https://instagram.com/n___neeee"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-19", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-19",end:"2026-11-19",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:400000,note:"업로드 8/19 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-003", brand:"노티카", type:"릴스", name:"호패션", gender:"", followers:"3.8만", handle:"@_hofashion",
+    channels:[{type:"Instagram",url:"https://instagram.com/_hofashion"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:2000000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-004", brand:"노티카", type:"릴스", name:"승연", gender:"", followers:"10만", handle:"@whoismiko_",
+    channels:[{type:"Instagram",url:"https://instagram.com/whoismiko_"}],
+    product:"무신사 26FW 기획전 릴스 (상반신 3착장)", products:[], uploadDate:"2026-09-01", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-09-01",end:"2026-12-01",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"상반신 3착장",cost:1650000,note:"업로드 9/1 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-005", brand:"노티카", type:"릴스", name:"상미", gender:"", followers:"7.8만", handle:"@eembrun",
+    channels:[{type:"Instagram",url:"https://instagram.com/eembrun"}],
+    product:"무신사 26FW 기획전 릴스 (상반신 3착장)", products:[], uploadDate:"2026-09-01", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-09-01",end:"2026-12-01",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"상반신 3착장",cost:1300000,note:"업로드 9/1 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-006", brand:"노티카", type:"릴스", name:"유빈", gender:"", followers:"4.5만", handle:"@u.uu.u.uuuuuuu",
+    channels:[{type:"Instagram",url:"https://instagram.com/u.uu.u.uuuuuuu"}],
+    product:"무신사 26FW 기획전 릴스 (상반신 3착장)", products:[], uploadDate:"2026-09-01", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-09-01",end:"2026-12-01",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"상반신 3착장",cost:1000000,note:"업로드 9/1 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-007", brand:"노티카", type:"릴스", name:"허율", gender:"남", followers:"2만", handle:"@heureljh",
+    channels:[{type:"Instagram",url:"https://instagram.com/heureljh"}],
+    product:"29CM 기획전 릴스", products:[], uploadDate:"2026-09-04", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"29CM 기획전",start:"2026-09-04",end:"2026-12-04",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (29CM 기획전)",spec:"-",cost:1900000,note:"업로드 9/4 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-008", brand:"노티카", type:"릴스", name:"워노티디", gender:"", followers:"16.5만", handle:"@wonotd.fashion.guide",
+    channels:[{type:"Instagram",url:"https://instagram.com/wonotd.fashion.guide"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:1200000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-009", brand:"노티카", type:"릴스", name:"제이치", gender:"", followers:"7.1만", handle:"@jey_h.1010",
+    channels:[{type:"Instagram",url:"https://instagram.com/jey_h.1010"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:1000000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-010", brand:"노티카", type:"릴스", name:"유낭만", gender:"", followers:"2.2만", handle:"@nangmahn_table",
+    channels:[{type:"Instagram",url:"https://instagram.com/nangmahn_table"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:800000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-011", brand:"노티카", type:"릴스", name:"느좋호소인", gender:"", followers:"1.3만", handle:"@downithemost",
+    channels:[{type:"Instagram",url:"https://instagram.com/downithemost"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:500000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." },
+
+  { id:"rl-012", brand:"노티카", type:"릴스", name:"은지", gender:"", followers:"1.1만", handle:"@silver._.mouse._",
+    channels:[{type:"Instagram",url:"https://instagram.com/silver._.mouse._"}],
+    product:"무신사 26FW 기획전 릴스 (MIX)", products:[], uploadDate:"2026-08-31", uploadLinks:[], imageFolder:"",
+    secondaryLicenses:[{type:"라이선스 채널",channel:"온라인 전체(2차활용)",detail:"무신사 26FW 기획전",start:"2026-08-31",end:"2026-11-30",cost:null,note:"⚠ 2차활용 시트 미명시 · 3개월 가정"}],
+    adLicenses:[],
+    adCosts:[{channel:"인스타그램",type:"릴스",detail:"릴스 (무신사 기획전)",spec:"MIX",cost:300000,note:"업로드 8/31 · 시트값(추정)"}],
+    note:"릴스 건. 2차활용 3개월 가정 — 확인 필요." }
+];
+
+/* ========================= 계산 유틸 ========================= */
+const KRW = n => n.toLocaleString("ko-KR");
+const fmtShort = n => {
+  if (n >= 10000) { const man = n / 10000; return (Number.isInteger(man) ? man : man.toFixed(1)) + "만"; }
+  return KRW(n);
+};
+const costCell = c => (c == null ? "포함" : (c ? KRW(c) : "-"));
+const BRAND_COLOR = { "로우로우": "var(--rawrow)", "노티카": "var(--nautica)" };
+const RANK = { "만료됨": 3, "만료임박": 2, "진행중": 1, "예정": 0 };
+
+function parseDate(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y, m-1, d); }
+function today(){ const t=new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function daysBetween(a,b){ return Math.round((a-b)/86400000); }
+function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+function trackPeriod(arr){
+  if(!arr || !arr.length) return null;
+  const starts = arr.map(x=>parseDate(x.start).getTime());
+  const ends   = arr.map(x=>parseDate(x.end).getTime());
+  return { start: new Date(Math.min(...starts)), end: new Date(Math.max(...ends)) };
+}
+const SOON_DAYS = 7;   // 만료임박 기준 (며칠 이내 종료 시 '만료임박') — 여기 숫자만 바꾸면 됩니다
+function statusFromDates(start, end){
+  const t = today();
+  if (start > t) { const d = daysBetween(start, t); return { key:"예정", cls:"s-neutral", ic:"◷", label:"예정", dday:`D-${d}` }; }
+  const d = daysBetween(end, t);
+  if (d < 0)          return { key:"만료됨",  cls:"s-crit",    ic:"●", label:"만료됨",  dday:`${Math.abs(d)}일 경과` };
+  if (d <= SOON_DAYS) return { key:"만료임박", cls:"s-warning", ic:"▲", label:"만료임박", dday:`D-${d}` };
+  return { key:"진행중", cls:"s-good", ic:"●", label:"진행중", dday:`D-${d}` };
+}
+function trackStatus(arr){ const p = trackPeriod(arr); return p ? statusFromDates(p.start, p.end) : null; }
+
+function overallStatus(inf){
+  const list = [trackStatus(inf.secondaryLicenses), trackStatus(inf.adLicenses)].filter(Boolean);
+  if(!list.length) return { key:"예정", cls:"s-neutral", ic:"◷", label:"예정" };
+  return list.reduce((worst,s)=> RANK[s.key] > RANK[worst.key] ? s : worst, list[0]);
+}
+function totalCost(inf){
+  const sec = inf.secondaryLicenses.reduce((s,l)=>s+(l.cost||0),0);
+  const adL = (inf.adLicenses||[]).reduce((s,l)=>s+(l.cost||0),0);
+  const adC = inf.adCosts.reduce((s,a)=>s+(a.cost||0),0);
+  return { sec, adL, adC, total: sec+adL+adC };
+}
+
+const state = { brand: "전체", status: "전체", type: "전체", q: "", sort: "recent" };
+
+// 정렬용 값
+function startVal(inf){
+  const p = trackPeriod(inf.secondaryLicenses) || trackPeriod(inf.adLicenses);
+  return p ? p.start.getTime() : 0;
+}
+function soonestEnd(inf){
+  const ends = [trackPeriod(inf.secondaryLicenses), trackPeriod(inf.adLicenses)].filter(Boolean).map(p=>p.end.getTime());
+  return ends.length ? Math.min(...ends) : Infinity;
+}
+const brandOrder = b => (b === "노티카" ? 0 : 1);
+
+function sortRows(rows){
+  const byName = (a,b)=> a.name.localeCompare(b.name, "ko");
+  const cmp = {
+    recent: (a,b)=> startVal(b) - startVal(a) || byName(a,b),
+    expiry: (a,b)=> soonestEnd(a) - soonestEnd(b) || byName(a,b),
+    brand:  (a,b)=> brandOrder(a.brand) - brandOrder(b.brand) || startVal(b) - startVal(a) || byName(a,b),
+    name:   byName,
+    cost:   (a,b)=> totalCost(b).total - totalCost(a).total || byName(a,b)
+  }[state.sort] || (()=>0);
+  return rows.slice().sort(cmp);
+}
+
+function filtered(){
+  return INFLUENCERS.filter(inf=>{
+    if (state.brand !== "전체" && inf.brand !== state.brand) return false;
+    if (state.type !== "전체" && inf.type !== state.type) return false;
+    if (state.status !== "전체" && overallStatus(inf).key !== state.status) return false;
+    if (state.q){
+      const parts = [
+        inf.name, inf.handle, inf.product, inf.brand, inf.note, inf.type, inf.followers,
+        ...(inf.products||[]).map(p=>p.name),
+        ...inf.channels.map(c=>c.type),
+        ...inf.secondaryLicenses.map(l=>l.channel),
+        ...(inf.adLicenses||[]).map(l=>l.channel)
+      ];
+      const hay = parts.join(" ").toLowerCase().replace(/\s+/g,"");
+      const q = state.q.toLowerCase().replace(/\s+/g,"");
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ========================= 렌더 ========================= */
+function renderKPI(){
+  const list = INFLUENCERS;
+  const soon = list.filter(i => overallStatus(i).key === "만료임박").length;
+  const exp  = list.filter(i => overallStatus(i).key === "만료됨").length;
+  const sumAll = list.reduce((s,i)=>s+totalCost(i).total, 0);
+  const kpis = [
+    { label:"총 인플루언서", value: list.length, unit:"명", sub:`로우로우 ${list.filter(i=>i.brand==="로우로우").length} · 노티카 ${list.filter(i=>i.brand==="노티카").length}` },
+    { label:"만료 임박", value: soon, unit:"명", sub:`${SOON_DAYS}일 이내 종료 (2차활용·PA)`, cls: soon>0?"warn":"" },
+    { label:"만료됨", value: exp, unit:"명", sub:"소재 사용 중지 대상", cls: exp>0?"crit":"" },
+    { label:"총 비용 (-VAT)", value: fmtShort(sumAll), unit:"원", sub:"2차활용+PA+광고비 합계" }
+  ];
+  document.getElementById("kpiRow").innerHTML = kpis.map(k=>`
+    <div class="kpi">
+      <div class="label">${k.label}</div>
+      <div class="value ${k.cls||""}">${k.value}<small>${k.unit}</small></div>
+      <div class="sub">${k.sub}</div>
+    </div>`).join("");
+}
+
+function periodSummary(arr, kind){
+  if(!arr || !arr.length) return "";
+  if(kind === "sec"){
+    const chans = [...new Set(arr.map(l=>l.channel))];
+    let txt = chans.slice(0,4).join(" · ");
+    if(chans.length > 4) txt += ` 외 ${chans.length-4}`;
+    return txt;
+  }
+  // PA
+  return arr.map(l=>`${l.channel}${l.detail?" "+l.detail:""}`).join(" · ");
+}
+
+function periodCell(arr, kind){
+  const p = trackPeriod(arr);
+  if(!p) return `<span class="track-na">— 계약 없음</span>`;
+  const st = trackStatus(arr);
+  const summary = periodSummary(arr, kind);
+  return `<div class="period-line">${ymd(p.start)} ~ ${ymd(p.end)}</div>
+          <span class="status-badge ${st.cls}"><span class="ic">${st.ic}</span>${st.label} · ${st.dday}</span>
+          ${summary?`<div class="period-summary">${summary}</div>`:""}`;
+}
+
+function sectionTitle(color, title, arr){
+  const p = trackPeriod(arr);
+  const badge = p ? `<span class="period-badge">${ymd(p.start)} ~ ${ymd(p.end)}</span>` : "";
+  return `<div class="detail-section-title"><span class="bar" style="background:${color}"></span>${title} ${badge}</div>`;
+}
+
+function productsBlock(inf){
+  if(!inf.products || !inf.products.length) return "";
+  const items = inf.products.map((p,i)=>`
+    <li><span class="prod-idx">${i+1}.</span><span class="pn">${p.name}</span><span class="po">${[p.color,p.size].filter(Boolean).join(" · ")}</span></li>`).join("");
+  return `<div class="products-block"><span class="mk">진행 제품 (${inf.products.length}종)</span><ul class="prod-list">${items}</ul></div>`;
+}
+
+function detailHTML(inf){
+  const c = totalCost(inf);
+  const bc = BRAND_COLOR[inf.brand];
+  const channelsLinks = inf.channels.map(ch=>`<a href="${ch.url}" target="_blank" rel="noopener">${ch.type} ↗</a>`).join(" · ");
+  const uploadLinks = inf.uploadLinks.map(u=>`<a href="${u.url}" target="_blank" rel="noopener">${u.label} ↗</a>`).join(" · ");
+
+  const secRows = inf.secondaryLicenses.map(l=>`
+    <tr><td class="strong">${l.type}</td><td>${l.channel}</td><td>${l.detail||"-"}</td>
+    <td><span class="period-pill">${l.start} ~ ${l.end}</span></td><td class="num">${costCell(l.cost)}</td><td>${l.note||""}</td></tr>`).join("");
+
+  const adLicRows = (inf.adLicenses||[]).map(l=>`
+    <tr><td class="strong">${l.channel}</td><td>${l.detail||"-"}</td>
+    <td><span class="period-pill">${l.start} ~ ${l.end}</span></td><td class="num">${costCell(l.cost)}</td><td>${l.note||""}</td></tr>`).join("");
+
+  const adCostRows = inf.adCosts.map(a=>`
+    <tr><td class="strong">${a.channel}</td><td>${a.type}</td><td>${a.detail||"-"}</td><td>${a.spec||"-"}</td><td class="num">${costCell(a.cost)}</td><td>${a.note||""}</td></tr>`).join("");
+
+  const adLicBlock = (inf.adLicenses && inf.adLicenses.length) ? `
+      ${sectionTitle(bc, "광고 라이선스 (PA · META)", inf.adLicenses)}
+      <table class="sub">
+        <thead><tr><th>채널</th><th>유형</th><th>기간</th><th class="num">비용 (-VAT)</th><th>비고</th></tr></thead>
+        <tbody>${adLicRows}<tr class="sub-total-row"><td colspan="3">광고 라이선스 소계</td><td class="num">${KRW(c.adL)}</td><td></td></tr></tbody>
+      </table>` : `
+      ${sectionTitle(bc, "광고 라이선스 (PA · META)", null)}
+      <div class="note-box"><span class="mk">—</span>메타 광고(PA) 라이선스 계약 없음</div>`;
+
+  return `
+    <div class="detail-inner">
+      <div class="detail-meta">
+        <span class="meta-item"><span class="mk">채널</span>${channelsLinks}</span>
+        <span class="meta-item"><span class="mk">성별</span>${inf.gender||"-"}</span>
+        <span class="meta-item"><span class="mk">팔로워</span>${inf.followers||"-"}</span>
+        <span class="meta-item"><span class="mk">유형</span>${inf.type||"-"}</span>
+        <span class="meta-item"><span class="mk">업로드 일자</span>${inf.uploadDate||"미정"}</span>
+        <span class="meta-item"><span class="mk">업로드 링크</span>${uploadLinks||"-"}</span>
+        <span class="meta-item"><span class="mk">이미지 폴더</span>${inf.imageFolder?`<a href="${inf.imageFolder}" target="_blank" rel="noopener">폴더 열기 ↗</a>`:"미연결"}</span>
+      </div>
+      ${productsBlock(inf)}
+
+      ${sectionTitle(bc, "2차 라이선스", inf.secondaryLicenses)}
+      <table class="sub">
+        <thead><tr><th>유형</th><th>채널</th><th>채널 유형/개수</th><th>기간</th><th class="num">비용 (-VAT)</th><th>비고</th></tr></thead>
+        <tbody>${secRows}<tr class="sub-total-row"><td colspan="4">2차 라이선스 소계</td><td class="num">${KRW(c.sec)}</td><td></td></tr></tbody>
+      </table>
+
+      ${adLicBlock}
+
+      ${sectionTitle(bc, "광고 진행 비용 (제작·포스팅비)", null)}
+      <table class="sub">
+        <thead><tr><th>채널</th><th>유형</th><th>내용</th><th>규격</th><th class="num">비용 (-VAT)</th><th>비고</th></tr></thead>
+        <tbody>${adCostRows}<tr class="sub-total-row"><td colspan="4">광고비 소계</td><td class="num">${KRW(c.adC)}</td><td></td></tr></tbody>
+      </table>
+
+      <div class="grand-total">총 비용 (-VAT) <b>${KRW(c.total)} 원</b></div>
+      ${inf.note ? `<div class="note-box"><span class="mk">비고</span>${inf.note}</div>` : ""}
+    </div>`;
+}
+
+function renderTable(){
+  const rows = sortRows(filtered());
+  const tbody = document.getElementById("tbody");
+  document.getElementById("emptyMsg").style.display = rows.length ? "none" : "block";
+  const rb = document.getElementById("resultBar");
+  const isFiltered = state.brand!=="전체" || state.status!=="전체" || state.q;
+  rb.innerHTML = isFiltered
+    ? `<b>${rows.length}명</b> 표시 중 · 전체 ${INFLUENCERS.length}명${state.q?` · 검색어 "${state.q}"`:""}`
+    : `전체 <b>${INFLUENCERS.length}명</b>`;
+
+  tbody.innerHTML = rows.map(inf=>{
+    const c = totalCost(inf);
+    return `
+      <tr class="row" data-id="${inf.id}">
+        <td>
+          <div class="name-cell">
+            <span class="expand-caret">▶</span>
+            <div class="name-col">
+              <div><span class="name-main">${inf.name}</span>${inf.gender?`<span class="gender-badge">${inf.gender}</span>`:""}<span class="name-sub"> ${inf.handle}</span></div>
+              <div class="name-row2">
+                ${inf.imageFolder
+                  ? `<a class="folder-btn" href="${inf.imageFolder}" target="_blank" rel="noopener" title="이미지 폴더 열기" onclick="event.stopPropagation()">📁 이미지</a>`
+                  : `<span class="folder-btn disabled" title="이미지 폴더 링크 미연결">📁 폴더 미연결</span>`}
+                ${(inf.uploadLinks||[]).map(u=>`<a class="upload-btn" href="${u.url}" target="_blank" rel="noopener" title="${u.label} 게시물 열기" onclick="event.stopPropagation()"><span class="ic">▶</span>${u.label}</a>`).join("")}
+                <span class="upload-date">📅 ${inf.uploadDate || "업로드 미정"}</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td><div><span class="brand-tag"><span class="dot" style="background:${BRAND_COLOR[inf.brand]}"></span>${inf.brand}</span></div>${inf.type?`<span class="type-tag type-${inf.type}">${inf.type}</span>`:""}</td>
+        <td class="product-cell hide-sm">${inf.product}</td>
+        <td>${periodCell(inf.secondaryLicenses, "sec")}</td>
+        <td>${periodCell(inf.adLicenses, "pa")}</td>
+        <td class="num">${KRW(c.total)}</td>
+      </tr>
+      <tr class="detail-row" data-detail="${inf.id}"><td colspan="6">${detailHTML(inf)}</td></tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("tr.row").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      const id = tr.dataset.id;
+      const detail = tbody.querySelector(`tr.detail-row[data-detail="${id}"]`);
+      tr.classList.toggle("open");
+      detail.classList.toggle("open");
+    });
+  });
+}
+
+/* ========================= 인터랙션 ========================= */
+document.querySelectorAll(".chip[data-brand]").forEach(ch=>{
+  ch.addEventListener("click", ()=>{ state.brand = ch.dataset.brand;
+    document.querySelectorAll(".chip[data-brand]").forEach(x=>x.setAttribute("aria-pressed", x===ch)); renderTable(); });
+});
+document.querySelectorAll(".chip[data-status]").forEach(ch=>{
+  ch.addEventListener("click", ()=>{ state.status = ch.dataset.status;
+    document.querySelectorAll(".chip[data-status]").forEach(x=>x.setAttribute("aria-pressed", x===ch)); renderTable(); });
+});
+document.querySelectorAll(".chip[data-type]").forEach(ch=>{
+  ch.addEventListener("click", ()=>{ state.type = ch.dataset.type;
+    document.querySelectorAll(".chip[data-type]").forEach(x=>x.setAttribute("aria-pressed", x===ch)); renderTable(); });
+});
+document.getElementById("search").addEventListener("input", e=>{ state.q = e.target.value; renderTable(); });
+document.getElementById("sortSelect").addEventListener("change", e=>{ state.sort = e.target.value; renderTable(); });
+
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  themeBtn.textContent = next === "dark" ? "☀️ 라이트" : "🌙 다크";
+});
+
+function setUpdated(){
+  const t = new Date();
+  document.getElementById("updated").textContent = `업데이트: ${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}. 기준`;
+}
+
+setUpdated();
+renderKPI();
+renderTable();
+</script>
+</body>
+</html>
